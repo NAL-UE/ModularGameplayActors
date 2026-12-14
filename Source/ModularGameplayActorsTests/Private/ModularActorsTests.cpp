@@ -196,9 +196,14 @@ bool FModularActorBlueprintableTest::RunTest(const FString& Parameters)
 	// All modular actors should support Blueprinting for game feature extension
 	auto HasBlueprintableFlag = [](const UClass* Class) -> bool
 	{
+#if WITH_EDITORONLY_DATA
 		return Class->GetBoolMetaData(TEXT("IsBlueprintBase")) ||
 			   Class->HasMetaData(TEXT("BlueprintType")) ||
 			   !Class->HasAnyClassFlags(CLASS_Abstract);
+#else
+		// Metadata not available in non-editor builds; fall back to class flags check
+		return !Class->HasAnyClassFlags(CLASS_Abstract);
+#endif
 	};
 
 	TestTrue(TEXT("ModularCharacter must be blueprintable"),
